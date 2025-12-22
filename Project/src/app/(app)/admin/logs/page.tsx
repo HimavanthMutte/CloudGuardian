@@ -17,9 +17,6 @@ import {
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import FormattedTime from '@/components/formatted-time'
-import { SuggestRulesDialog } from "@/components/suggest-rules-dialog"
-import type { AttackLog } from "@/lib/types"
-import { SummarizeLogDialog } from "@/components/summarize-log-dialog";
 import useSWR from 'swr';
 
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
@@ -37,7 +34,6 @@ export default function DetectionLogsPage() {
               Detailed logs of all events classified as potential attacks by the IDS.
             </CardDescription>
           </div>
-          {attackLogs && <SummarizeLogDialog attacks={attackLogs} />}
         </CardHeader>
         <CardContent>
           {isLoading && <p>Loading logs...</p>}
@@ -72,7 +68,6 @@ export default function DetectionLogsPage() {
                     <TableCell>{log.sourceIp}</TableCell>
                     <TableCell className="max-w-xs truncate text-sm text-muted-foreground">{log.message || log.description}</TableCell>
                     <TableCell className="text-right">
-                      <SuggestRulesDialog attack={log} />
                     </TableCell>
                   </TableRow>
                 ))}

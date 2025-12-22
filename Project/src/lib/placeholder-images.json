@@ -1,0 +1,16 @@
+{
+  "placeholderImages": [
+    {
+      "id": "login-image",
+      "description": "Cybersecurity illustration for login page",
+      "imageUrl": "https://images.unsplash.com/photo-1526374965328-5f61d4dc18c5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wzNzEyODV8MHwxfHNlYXJjaHw1fHxjeWJlcnNlY3VyaXR5fGVufDB8fHx8MTcxODIzNzM4N3ww&ixlib=rb-4.0.3&q=80&w=1080",
+      "imageHint": "cybersecurity"
+    },
+    {
+      "id": "register-image",
+      "description": "Digital security illustration for register page",
+      "imageUrl": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wzNzEyODV8MHwxfHNlYXJjaHwxMnx8Y3liZXJzZWN1cml0eXxlbnwwfHx8fDE3MTgyMzczODd8MA&ixlib=rb-4.0.3&q=80&w=1080",
+      "imageHint": "digital security"
+    }
+  ]
+}

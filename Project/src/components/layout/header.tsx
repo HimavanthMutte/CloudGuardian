@@ -9,6 +9,15 @@ const getTitleFromPath = (path: string) => {
   const pathSegments = path.split('/').filter(Boolean);
   if (pathSegments.length === 0) return "Dashboard";
 
+  // Check if we're on a blog detail page (e.g., /dashboard/blogs/[id])
+  if (pathSegments.includes('blogs') && pathSegments.length > 2) {
+    // If the last segment looks like an ID (MongoDB ObjectId or UUID pattern)
+    const lastSegment = pathSegments[pathSegments.length - 1];
+    if (lastSegment.length > 10 && lastSegment !== 'new') {
+      return 'Blog';
+    }
+  }
+
   const lastSegment = pathSegments[pathSegments.length - 1];
 
   if (lastSegment === 'admin' || lastSegment === 'dashboard') return 'Dashboard Overview';

@@ -12,10 +12,12 @@ import {
   Bell,
   History,
   User,
+  BookOpen,
 } from "lucide-react"
 
 const userNavLinks = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard/blogs", label: "Blogs", icon: BookOpen },
   { href: "/dashboard/alerts", label: "Alerts", icon: Bell },
   { href: "/dashboard/history", label: "Attack History", icon: History },
   { href: "/dashboard/profile", label: "Profile", icon: User },

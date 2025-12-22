@@ -60,7 +60,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         if (!res.ok) throw new Error(data.message);
 
         await mutate(); // Refresh user data
-        router.push('/dashboard');
+        router.push('/blogs');
     };
 
     const register = async (formData: any) => {
@@ -74,7 +74,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         if (!res.ok) throw new Error(data.message);
 
         await mutate(); // Refresh user data
-        router.push('/dashboard');
+        router.push('/blogs');
     };
 
     const logout = async () => {

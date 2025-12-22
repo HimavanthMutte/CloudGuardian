@@ -58,15 +58,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
         // If an admin is on a user page, redirect to the admin dashboard.
         if (isAdmin && !pathname.startsWith('/admin')) {
-          if (pathname.startsWith('/dashboard') || pathname.startsWith('/pending-approval')) {
+          if (pathname.startsWith('/blogs') || pathname.startsWith('/alerts') || pathname.startsWith('/history') || pathname.startsWith('/profile') || pathname.startsWith('/pending-approval')) {
             router.push('/admin');
           }
           return;
         }
 
-        // If a non-admin user is trying to access an admin page, redirect to the user dashboard.
+        // If a non-admin user is trying to access an admin page, redirect to blogs.
         if (!isAdmin && pathname.startsWith('/admin')) {
-          router.push('/dashboard');
+          router.push('/blogs');
           return;
         }
       };
@@ -123,7 +123,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <Sidebar>
         <SidebarHeader>
           <Link
-            href={isAdmin ? '/admin' : '/dashboard'}
+            href={isAdmin ? '/admin' : '/blogs'}
             className="flex items-center gap-2"
           >
             <Logo className="h-8 w-8 text-primary" />

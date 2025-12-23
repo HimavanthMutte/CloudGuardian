@@ -184,7 +184,7 @@ export default function EditBlogPage({ params }: { params: { id: string } }) {
                 description: 'Your blog post has been updated successfully.',
             });
 
-            router.push(`/dashboard/blogs/${params.id}`);
+            router.push(`/blogs/${params.id}`);
         } catch (error: any) {
             toast({
                 title: 'Error',
@@ -220,7 +220,7 @@ export default function EditBlogPage({ params }: { params: { id: string } }) {
     if (!data?.blog) {
         return (
             <div className="space-y-6">
-                <Link href="/dashboard/blogs">
+                <Link href="/blogs">
                     <Button variant="ghost">
                         <ArrowLeft className="mr-2 h-4 w-4" />
                         Back to Blogs
@@ -237,7 +237,7 @@ export default function EditBlogPage({ params }: { params: { id: string } }) {
 
     return (
         <div className="space-y-6">
-            <Link href={`/dashboard/blogs/${params.id}`}>
+            <Link href={`/blogs/${params.id}`}>
                 <Button variant="ghost">
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     Back to Blog
@@ -379,7 +379,7 @@ export default function EditBlogPage({ params }: { params: { id: string } }) {
                                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                 {isLoading ? 'Updating...' : 'Update Blog'}
                             </Button>
-                            <Link href={`/dashboard/blogs/${params.id}`}>
+                            <Link href={`/blogs/${params.id}`}>
                                 <Button type="button" variant="outline" disabled={isLoading}>
                                     Cancel
                                 </Button>

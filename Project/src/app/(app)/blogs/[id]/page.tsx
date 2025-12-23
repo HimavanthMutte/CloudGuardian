@@ -54,7 +54,7 @@ export default function BlogDetailPage({ params }: { params: { id: string } }) {
                 description: 'Your blog post has been deleted successfully.',
             });
 
-            router.push('/dashboard/blogs');
+            router.push('/blogs');
         } catch (error: any) {
             toast({
                 title: 'Error',
@@ -85,7 +85,7 @@ export default function BlogDetailPage({ params }: { params: { id: string } }) {
     if (error || !blog) {
         return (
             <div className="space-y-6">
-                <Link href="/dashboard/blogs">
+                <Link href="/blogs">
                     <Button variant="ghost">
                         <ArrowLeft className="mr-2 h-4 w-4" />
                         Back to Blogs
@@ -103,7 +103,7 @@ export default function BlogDetailPage({ params }: { params: { id: string } }) {
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <Link href="/dashboard/blogs">
+                <Link href="/blogs">
                     <Button variant="ghost">
                         <ArrowLeft className="mr-2 h-4 w-4" />
                         Back to Blogs
@@ -112,7 +112,7 @@ export default function BlogDetailPage({ params }: { params: { id: string } }) {
 
                 {isAuthor && (
                     <div className="flex gap-2">
-                        <Link href={`/dashboard/blogs/${params.id}/edit`}>
+                        <Link href={`/blogs/${params.id}/edit`}>
                             <Button variant="outline">
                                 <Edit className="mr-2 h-4 w-4" />
                                 Edit

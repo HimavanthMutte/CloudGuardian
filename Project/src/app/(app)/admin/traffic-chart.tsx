@@ -19,6 +19,7 @@ import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import type { ChartConfig } from "@/components/ui/chart";
 import React from "react";
 import { TrafficAnalysisData } from "@/lib/types";
+import { STATIC_HOURLY_TRAFFIC_DATA } from "@/lib/static-data";
 
 const chartConfig = {
   normal: {
@@ -32,11 +33,8 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export default function TrafficChart() {
-    const [chartData, setChartData] = React.useState<TrafficAnalysisData[]>([]);
-
-    React.useEffect(() => {
-        setChartData(trafficAnalysisData);
-    }, []);
+  // Use static hourly traffic data
+  const chartData = STATIC_HOURLY_TRAFFIC_DATA;
 
   return (
     <Card className="shadow-sm">
@@ -74,7 +72,7 @@ export default function TrafficChart() {
               cursor={false}
               content={<ChartTooltipContent indicator="dot" />}
             />
-             <ChartLegend content={<ChartLegendContent />} />
+            <ChartLegend content={<ChartLegendContent />} />
             <defs>
               <linearGradient id="fillNormal" x1="0" y1="0" x2="0" y2="1">
                 <stop

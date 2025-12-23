@@ -23,7 +23,7 @@ export default function BlogsPage() {
                         Explore the latest insights on cybersecurity, cloud security, and threat detection
                     </p>
                 </div>
-                <Link href="/dashboard/blogs/new">
+                <Link href="/blogs/new">
                     <Button>
                         <PenSquare className="mr-2 h-4 w-4" />
                         Write New Blog
@@ -101,7 +101,7 @@ export default function BlogsPage() {
                                 </div>
                             </CardContent>
                             <CardFooter>
-                                <Link href={`/dashboard/blogs/${blog._id}`} className="w-full">
+                                <Link href={`/blogs/${blog._id}`} className="w-full">
                                     <Button variant="outline" className="w-full group">
                                         Read More
                                         <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />

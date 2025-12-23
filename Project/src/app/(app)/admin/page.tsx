@@ -35,7 +35,7 @@ import type { TrafficData } from "@/lib/types"
 import FormattedTime from '@/components/formatted-time'
 import TrafficChart from "./traffic-chart"
 import SystemHealth from "./system-health"
-import useSWR from 'swr'
+import { STATIC_ATTACK_LOGS, STATIC_STATISTICS } from "@/lib/static-data"
 
 const chartConfig = {
   requests: {
@@ -61,7 +61,9 @@ export default function AdminDashboard() {
   const [trafficData, setTrafficData] = React.useState<TrafficData[]>([]);
   const [totalRequests, setTotalRequests] = React.useState(0);
 
-  const { data: attackLogs, isLoading } = useSWR('/api/logs?category=attack&limit=100', fetcher);
+  // Use static data instead of API calls
+  const attackLogs = STATIC_ATTACK_LOGS;
+  const statistics = STATIC_STATISTICS;
 
   React.useEffect(() => {
     const data = generateTrafficData();
@@ -70,26 +72,15 @@ export default function AdminDashboard() {
     setTotalRequests(total)
   }, []);
 
-  const recentDetections = attackLogs ? attackLogs.slice(0, 10) : []
-
-  const attackCounts = React.useMemo(() => {
-    if (!attackLogs) return { sql: 0, xss: 0, bruteforce: 0 };
-    return attackLogs.reduce((acc: any, log: any) => {
-      const type = log.attackType || log.details?.attackType;
-      if (type === 'SQL Injection') acc.sql = (acc.sql || 0) + 1;
-      if (type === 'XSS') acc.xss = (acc.xss || 0) + 1;
-      if (type === 'Brute-force') acc.bruteforce = (acc.bruteforce || 0) + 1;
-      return acc;
-    }, { sql: 0, xss: 0, bruteforce: 0 });
-  }, [attackLogs]);
+  const recentDetections = attackLogs.slice(0, 10);
 
   const chartData = [
-    { type: "SQLi", sql: attackCounts.sql },
-    { type: "XSS", xss: attackCounts.xss },
-    { type: "Brute-force", bruteforce: attackCounts.bruteforce },
+    { type: "SQLi", sql: statistics.byType.sqlInjection },
+    { type: "XSS", xss: statistics.byType.xss },
+    { type: "Brute-force", bruteforce: statistics.byType.bruteforce },
   ];
 
-  const totalBlocked = attackLogs ? attackLogs.filter((log: any) => log.status === 'Blocked' || log.details?.status === 'Blocked').length : 0;
+  const totalBlocked = statistics.blocked;
 
   return (
     <div className="grid gap-6">
@@ -116,9 +107,9 @@ export default function AdminDashboard() {
             <ShieldAlert className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{isLoading ? '...' : attackLogs?.length ?? 0}</div>
+            <div className="text-2xl font-bold">{attackLogs.length}</div>
             <p className="text-xs text-muted-foreground">
-              +2 critical in the last hour
+              +{statistics.critical} critical in the last hour
             </p>
           </CardContent>
         </Card>
@@ -128,7 +119,7 @@ export default function AdminDashboard() {
             <ShieldCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{isLoading ? '...' : totalBlocked}</div>
+            <div className="text-2xl font-bold">{totalBlocked}</div>
             <p className="text-xs text-muted-foreground">
               Total IPs blocked
             </p>
@@ -156,41 +147,37 @@ export default function AdminDashboard() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {isLoading && <p>Loading detections...</p>}
-          {!isLoading && (!attackLogs || attackLogs.length === 0) && <p>No recent detections.</p>}
-          {!isLoading && attackLogs && attackLogs.length > 0 && (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Severity</TableHead>
-                  <TableHead>Source IP</TableHead>
-                  <TableHead>Description</TableHead>
-                  <TableHead className="text-right">Time</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Type</TableHead>
+                <TableHead>Severity</TableHead>
+                <TableHead>Source IP</TableHead>
+                <TableHead>Description</TableHead>
+                <TableHead className="text-right">Time</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {recentDetections.map((log: any) => (
+                <TableRow key={log.id}>
+                  <TableCell className="font-medium">{log.attackType || log.details?.attackType}</TableCell>
+                  <TableCell>
+                    <Badge
+                      variant={log.severity === 'Critical' ? 'destructive' : 'default'}
+                      className={log.severity === 'Warning' ? 'bg-yellow-500 text-black' : ''}
+                    >
+                      {log.severity}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{log.sourceIp}</TableCell>
+                  <TableCell className="max-w-xs truncate">{log.message || log.description}</TableCell>
+                  <TableCell className="text-right text-xs text-muted-foreground">
+                    <FormattedTime timestamp={log.timestamp} />
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {recentDetections.map((log: any) => (
-                  <TableRow key={log.id}>
-                    <TableCell className="font-medium">{log.attackType || log.details?.attackType}</TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={log.severity === 'Critical' ? 'destructive' : 'default'}
-                        className={log.severity === 'Warning' ? 'bg-yellow-500 text-black' : ''}
-                      >
-                        {log.severity}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{log.sourceIp}</TableCell>
-                    <TableCell className="max-w-xs truncate">{log.message || log.description}</TableCell>
-                    <TableCell className="text-right text-xs text-muted-foreground">
-                      <FormattedTime timestamp={log.timestamp} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
+              ))}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
 

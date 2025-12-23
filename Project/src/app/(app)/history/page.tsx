@@ -19,20 +19,16 @@ import { Badge } from "@/components/ui/badge"
 import { format } from "date-fns"
 import { Input } from "@/components/ui/input"
 import { Search } from "lucide-react"
-import useSWR from 'swr';
 import { useState } from 'react';
-
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
+import { STATIC_ATTACK_LOGS } from "@/lib/static-data"
 
 export default function UserAttackHistoryPage() {
   const [searchTerm, setSearchTerm] = useState('');
 
-  const { data: attackLogs, isLoading } = useSWR(
-    '/api/logs?category=attack&limit=100',
-    fetcher
-  );
+  // Use static data
+  const attackLogs = STATIC_ATTACK_LOGS;
 
-  const filteredLogs = attackLogs?.filter((log: any) => {
+  const filteredLogs = attackLogs.filter((log: any) => {
     const searchLower = searchTerm.toLowerCase();
     return (
       log.sourceIp?.toLowerCase().includes(searchLower) ||
@@ -40,7 +36,7 @@ export default function UserAttackHistoryPage() {
       log.message?.toLowerCase().includes(searchLower) ||
       log.attackType?.toLowerCase().includes(searchLower)
     );
-  }) || [];
+  });
 
   return (
     <div className="grid gap-6">
@@ -61,9 +57,8 @@ export default function UserAttackHistoryPage() {
           </div>
         </CardHeader>
         <CardContent>
-          {isLoading && <p>Loading history...</p>}
-          {!isLoading && filteredLogs.length === 0 && <p>No attack history found.</p>}
-          {!isLoading && filteredLogs.length > 0 && (
+          {filteredLogs.length === 0 && <p>No attack history found.</p>}
+          {filteredLogs.length > 0 && (
             <Table>
               <TableHeader>
                 <TableRow>

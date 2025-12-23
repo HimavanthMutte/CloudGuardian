@@ -9,13 +9,25 @@ const getTitleFromPath = (path: string) => {
   const pathSegments = path.split('/').filter(Boolean);
   if (pathSegments.length === 0) return "Dashboard";
 
-  // Check if we're on a blog detail page (e.g., /dashboard/blogs/[id])
-  if (pathSegments.includes('blogs') && pathSegments.length > 2) {
-    // If the last segment looks like an ID (MongoDB ObjectId or UUID pattern)
-    const lastSegment = pathSegments[pathSegments.length - 1];
-    if (lastSegment.length > 10 && lastSegment !== 'new') {
-      return 'Blog';
+  // Check if we're on a blog detail page (e.g., /blogs/[id] or /blogs/[id]/edit)
+  if (pathSegments.includes('blogs')) {
+    const blogIndex = pathSegments.indexOf('blogs');
+    const nextSegment = pathSegments[blogIndex + 1];
+
+    // If there's a segment after 'blogs'
+    if (nextSegment) {
+      // Check if it's 'new' or 'edit'
+      if (nextSegment === 'new') return 'New Blog';
+      if (nextSegment === 'edit' || pathSegments.includes('edit')) return 'Edit Blog';
+
+      // If it looks like an ID (long string, not a known route)
+      if (nextSegment.length > 10) {
+        return 'Blog';
+      }
     }
+
+    // Default for /blogs route
+    return 'Blogs';
   }
 
   const lastSegment = pathSegments[pathSegments.length - 1];

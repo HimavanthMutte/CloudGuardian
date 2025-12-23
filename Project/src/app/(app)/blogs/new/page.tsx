@@ -155,7 +155,7 @@ export default function NewBlogPage() {
                 description: 'Your blog post has been published successfully.',
             });
 
-            router.push('/dashboard/blogs');
+            router.push('/blogs');
         } catch (error: any) {
             toast({
                 title: 'Error',
@@ -169,7 +169,7 @@ export default function NewBlogPage() {
 
     return (
         <div className="space-y-6">
-            <Link href="/dashboard/blogs">
+            <Link href="/blogs">
                 <Button variant="ghost">
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     Back to Blogs
@@ -311,7 +311,7 @@ export default function NewBlogPage() {
                                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                 {isLoading ? 'Publishing...' : 'Publish Blog'}
                             </Button>
-                            <Link href="/dashboard/blogs">
+                            <Link href="/blogs">
                                 <Button type="button" variant="outline" disabled={isLoading}>
                                     Cancel
                                 </Button>

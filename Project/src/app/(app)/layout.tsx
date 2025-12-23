@@ -19,7 +19,6 @@ import Link from 'next/link';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useAdmin } from '@/hooks/use-admin';
-import { startAttackSimulator, stopAttackSimulator } from '@/lib/attack-simulator';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -38,9 +37,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     if (!isUserLoading && !isAdminLoading && user) {
 
       const checkUserStatus = async () => {
-        // Start the attack simulator once the user is authenticated
-        startAttackSimulator();
-
         // If a user is not approved (and not admin), they might stay on pending.
         // Assuming user.approved is populated from context/api.
         // Since the current useUser/useAuth doesn't strictly have 'approved' on the type, only role,
@@ -73,11 +69,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
       checkUserStatus();
     }
-
-    // Cleanup function to stop the simulator
-    return () => {
-      stopAttackSimulator();
-    };
   }, [user, isUserLoading, isAdmin, isAdminLoading, pathname, router]);
 
 

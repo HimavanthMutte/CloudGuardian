@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import type { NextRequest, NextFetchEvent } from 'next/server';
 
 // Helper to decode JWT payload without library (Edge Runtime compatible)
 function getUserIdFromToken(token: string): string | null {
@@ -23,7 +23,8 @@ function getUserIdFromToken(token: string): string | null {
     }
 }
 
-export function middleware(request: NextRequest) {
+
+export function middleware(request: NextRequest, event: NextFetchEvent) {
     // Capture start time
     const start = Date.now();
 
@@ -62,8 +63,8 @@ export function middleware(request: NextRequest) {
         console.log(JSON.stringify(logEntry));
 
         // 2. Relay to File System (Fire-and-forget)
-        // We don't await this to keep response time fast
-        fetch(`${request.nextUrl.origin}/api/system/log`, {
+        // We use waitUntil to prevent the runtime from killing the fetch
+        const logPromise = fetch(`${request.nextUrl.origin}/api/system/log`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -71,8 +72,10 @@ export function middleware(request: NextRequest) {
             body: JSON.stringify(logEntry),
         }).catch(err => {
             // Silently fail if logging fails to prevent crashing the app
-            // console.error('Log relay failed', err);
+            console.error('Log relay failed', err);
         });
+
+        event.waitUntil(logPromise);
     }
 
     return response;

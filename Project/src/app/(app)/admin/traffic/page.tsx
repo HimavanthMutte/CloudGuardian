@@ -26,11 +26,26 @@ const chartConfig = {
 } satisfies ChartConfig
 
 export default function TrafficMonitoringPage() {
-    const [trafficData, setTrafficData] = React.useState<TrafficData[]>([]);
+  const [trafficData, setTrafficData] = React.useState<TrafficData[]>([]);
 
-    React.useEffect(() => {
-        setTrafficData(generateTrafficData());
-    }, []);
+  const fetchTraffic = async () => {
+    try {
+      const res = await fetch("/api/admin/traffic", { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        setTrafficData(data);
+      }
+    } catch (err) {
+      console.error("Failed to fetch traffic data", err);
+    }
+  };
+
+  React.useEffect(() => {
+    fetchTraffic();
+    // Refresh every 30 seconds
+    const interval = setInterval(fetchTraffic, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div className="grid gap-6">

@@ -35,7 +35,7 @@ import type { TrafficData } from "@/lib/types"
 import FormattedTime from '@/components/formatted-time'
 import TrafficChart from "./traffic-chart"
 import SystemHealth from "./system-health"
-import { STATIC_ATTACK_LOGS, STATIC_STATISTICS } from "@/lib/static-data"
+import { STATIC_STATISTICS } from "@/lib/static-data"
 
 const chartConfig = {
   requests: {
@@ -60,9 +60,9 @@ const fetcher = (url: string) => fetch(url).then((res) => res.json());
 export default function AdminDashboard() {
   const [trafficData, setTrafficData] = React.useState<TrafficData[]>([]);
   const [totalRequests, setTotalRequests] = React.useState(0);
+  const [attackLogs, setAttackLogs] = React.useState<any[]>([]);
 
-  // Use static data instead of API calls
-  const attackLogs = STATIC_ATTACK_LOGS;
+  // Use static statistics for charts (unless we migrate charts too, but focusing on Logs first)
   const statistics = STATIC_STATISTICS;
 
   React.useEffect(() => {
@@ -70,6 +70,20 @@ export default function AdminDashboard() {
     setTrafficData(data);
     const total = data.reduce((acc, curr) => acc + curr.requests, 0)
     setTotalRequests(total)
+
+    // Fetch real attack logs
+    async function fetchLogs() {
+      try {
+        const res = await fetch('/api/ids/alerts');
+        if (res.ok) {
+          const data = await res.json();
+          setAttackLogs(data);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    fetchLogs();
   }, []);
 
   const recentDetections = attackLogs.slice(0, 10);
@@ -80,7 +94,7 @@ export default function AdminDashboard() {
     { type: "Brute-force", bruteforce: statistics.byType.bruteforce },
   ];
 
-  const totalBlocked = statistics.blocked;
+  const totalBlocked = statistics.blocked; // This could also be dynamic if we check ip management API
 
   return (
     <div className="grid gap-6">
@@ -158,24 +172,30 @@ export default function AdminDashboard() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {recentDetections.map((log: any) => (
-                <TableRow key={log.id}>
-                  <TableCell className="font-medium">{log.attackType || log.details?.attackType}</TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={log.severity === 'Critical' ? 'destructive' : 'default'}
-                      className={log.severity === 'Warning' ? 'bg-yellow-500 text-black' : ''}
-                    >
-                      {log.severity}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>{log.sourceIp}</TableCell>
-                  <TableCell className="max-w-xs truncate">{log.message || log.description}</TableCell>
-                  <TableCell className="text-right text-xs text-muted-foreground">
-                    <FormattedTime timestamp={log.timestamp} />
-                  </TableCell>
+              {recentDetections.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center">No recent detections.</TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                recentDetections.map((log: any) => (
+                  <TableRow key={log.id}>
+                    <TableCell className="font-medium">{log.type}</TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={log.severity === 'Critical' ? 'destructive' : 'default'}
+                        className={log.severity === 'Warning' ? 'bg-yellow-500 text-black' : ''}
+                      >
+                        {log.severity}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>{log.source_ip}</TableCell>
+                    <TableCell className="max-w-xs truncate">{log.description}</TableCell>
+                    <TableCell className="text-right text-xs text-muted-foreground">
+                      <FormattedTime timestamp={log.timestamp} />
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

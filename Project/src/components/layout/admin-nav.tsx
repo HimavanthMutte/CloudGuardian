@@ -22,7 +22,6 @@ const adminNavLinks = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/user-management", label: "User Management", icon: Users },
   { href: "/admin/traffic", label: "Traffic Monitoring", icon: Activity },
-  { href: "/admin/logs", label: "Detection Logs", icon: FileText },
   { href: "/admin/history", label: "Attack History", icon: History },
   { href: "/admin/ip-management", label: "IP Management", icon: Ban },
   { href: "/admin/actions", label: "Manual Actions", icon: ShieldCheck },

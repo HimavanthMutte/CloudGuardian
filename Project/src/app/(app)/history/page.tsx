@@ -19,22 +19,36 @@ import { Badge } from "@/components/ui/badge"
 import { format } from "date-fns"
 import { Input } from "@/components/ui/input"
 import { Search } from "lucide-react"
-import { useState } from 'react';
-import { STATIC_ATTACK_LOGS } from "@/lib/static-data"
+import { useState, useEffect } from 'react';
 
 export default function UserAttackHistoryPage() {
   const [searchTerm, setSearchTerm] = useState('');
+  const [attackLogs, setAttackLogs] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Use static data
-  const attackLogs = STATIC_ATTACK_LOGS;
+  useEffect(() => {
+    async function fetchLogs() {
+      try {
+        const res = await fetch('/api/ids/alerts');
+        if (res.ok) {
+          const data = await res.json();
+          setAttackLogs(data);
+        }
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchLogs();
+  }, []);
 
   const filteredLogs = attackLogs.filter((log: any) => {
     const searchLower = searchTerm.toLowerCase();
     return (
-      log.sourceIp?.toLowerCase().includes(searchLower) ||
+      log.source_ip?.toLowerCase().includes(searchLower) ||
       log.description?.toLowerCase().includes(searchLower) ||
-      log.message?.toLowerCase().includes(searchLower) ||
-      log.attackType?.toLowerCase().includes(searchLower)
+      log.type?.toLowerCase().includes(searchLower)
     );
   });
 
@@ -57,7 +71,8 @@ export default function UserAttackHistoryPage() {
           </div>
         </CardHeader>
         <CardContent>
-          {filteredLogs.length === 0 && <p>No attack history found.</p>}
+          {filteredLogs.length === 0 && !loading && <p>No attack history found.</p>}
+          {loading && <p>Loading history...</p>}
           {filteredLogs.length > 0 && (
             <Table>
               <TableHeader>
@@ -76,7 +91,7 @@ export default function UserAttackHistoryPage() {
                     <TableCell className="text-xs text-muted-foreground">
                       {format(new Date(log.timestamp), "yyyy-MM-dd HH:mm:ss")}
                     </TableCell>
-                    <TableCell className="font-medium">{log.attackType || log.details?.attackType}</TableCell>
+                    <TableCell className="font-medium">{log.type}</TableCell>
                     <TableCell>
                       <Badge
                         variant={log.severity === 'Critical' ? 'destructive' : 'default'}
@@ -85,16 +100,16 @@ export default function UserAttackHistoryPage() {
                         {log.severity}
                       </Badge>
                     </TableCell>
-                    <TableCell>{log.sourceIp}</TableCell>
+                    <TableCell>{log.source_ip}</TableCell>
                     <TableCell>
                       <Badge
-                        variant={(log.status || log.details?.status) === 'Blocked' ? 'destructive' : 'secondary'}
-                        className={(log.status || log.details?.status) === 'Resolved' ? 'bg-green-600' : ''}
+                        variant={log.status === 'Blocked' || log.status === 'BLOCKED' ? 'destructive' : 'secondary'}
+                        className={log.status === 'Resolved' ? 'bg-green-600' : ''}
                       >
-                        {log.status || log.details?.status || 'Active'}
+                        {log.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="max-w-xs truncate text-sm text-muted-foreground">{log.message || log.description}</TableCell>
+                    <TableCell className="max-w-xs truncate text-sm text-muted-foreground">{log.description}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

@@ -32,7 +32,6 @@ import {
 } from "@/components/ui/chart"
 import { Bar, BarChart, CartesianGrid, XAxis, ResponsiveContainer } from "recharts"
 import type { TrafficData } from "@/lib/types"
-import FormattedTime from '@/components/formatted-time'
 import TrafficChart from "./traffic-chart"
 import SystemHealth from "./system-health"
 import { STATIC_STATISTICS } from "@/lib/static-data"
@@ -62,7 +61,11 @@ export default function AdminDashboard() {
   const [totalRequests, setTotalRequests] = React.useState(0);
   const [attackLogs, setAttackLogs] = React.useState<any[]>([]);
 
+<<<<<<< HEAD
   // Use static statistics for charts (unless we migrate charts too, but focusing on Logs first)
+=======
+  // Use static data instead of API calls
+>>>>>>> 82de485 (failed model)
   const statistics = STATIC_STATISTICS;
 
   React.useEffect(() => {
@@ -86,7 +89,7 @@ export default function AdminDashboard() {
     fetchLogs();
   }, []);
 
-  const recentDetections = attackLogs.slice(0, 10);
+
 
   const chartData = [
     { type: "SQLi", sql: statistics.byType.sqlInjection },
@@ -153,6 +156,7 @@ export default function AdminDashboard() {
         </Card>
       </div>
 
+<<<<<<< HEAD
       <Card>
         <CardHeader>
           <CardTitle>Recent Detections</CardTitle>
@@ -200,6 +204,9 @@ export default function AdminDashboard() {
           </Table>
         </CardContent>
       </Card>
+=======
+      
+>>>>>>> 82de485 (failed model)
 
       <TrafficChart />
 

@@ -17,10 +17,14 @@ export async function GET(req: Request) {
             let severity = log.severity || 'high';
             let attackType = log.attackType || 'Unknown';
 
-            // Normalize Name: Replace underscores with spaces and handle casing if feasible, 
-            // but primarily ensure uniformity (PORT_SCAN -> PORT SCAN)
+            // Normalize Name: Replace underscores with spaces and enforce Title Case
+            // (PORT_SCAN -> Port Scan, port scan -> Port Scan)
             if (typeof attackType === 'string') {
-                attackType = attackType.replace(/_/g, ' ').trim();
+                attackType = attackType
+                    .replace(/_/g, ' ')
+                    .toLowerCase()
+                    .replace(/\b\w/g, c => c.toUpperCase())
+                    .trim();
             }
 
             // Custom severity rules

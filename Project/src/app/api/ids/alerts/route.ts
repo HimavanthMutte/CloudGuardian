@@ -15,11 +15,18 @@ export async function GET(req: Request) {
         // Map to API contract
         const alerts = logs.map(log => {
             let severity = log.severity || 'high';
-            const attackType = log.attackType || 'Unknown';
+            let attackType = log.attackType || 'Unknown';
+
+            // Normalize Name: Replace underscores with spaces and handle casing if feasible, 
+            // but primarily ensure uniformity (PORT_SCAN -> PORT SCAN)
+            if (typeof attackType === 'string') {
+                attackType = attackType.replace(/_/g, ' ').trim();
+            }
 
             // Custom severity rules
             if (typeof attackType === 'string') {
                 const lowerType = attackType.toLowerCase();
+
                 if (lowerType.includes('dos') || lowerType.includes('denial of service')) {
                     severity = 'Critical';
                 } else if (lowerType.includes('port scan')) {
@@ -34,11 +41,11 @@ export async function GET(req: Request) {
 
             return {
                 id: log._id,
-                timestamp: log.timestamp, // or log.details?.timestamp if we want the IDS timestamp vs server receipt time
-                type: attackType,
+                timestamp: log.timestamp,
+                type: attackType, // Return normalized name
                 severity: severity,
                 source_ip: log.sourceIp,
-                status: log.details?.status || 'Active', // Fallback to Active if not logged
+                status: log.details?.status || 'Active',
                 description: log.message
             };
         });

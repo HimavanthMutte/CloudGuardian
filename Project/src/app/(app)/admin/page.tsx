@@ -23,78 +23,61 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react"
-import { generateTrafficData } from "@/lib/data"
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  ChartConfig,
-} from "@/components/ui/chart"
-import { Bar, BarChart, CartesianGrid, XAxis, ResponsiveContainer } from "recharts"
-import type { TrafficData } from "@/lib/types"
 import FormattedTime from '@/components/formatted-time'
 import TrafficChart from "./traffic-chart"
-import SystemHealth from "./system-health"
-import { STATIC_STATISTICS } from "@/lib/static-data"
-
-const chartConfig = {
-  requests: {
-    label: "Requests",
-  },
-  sql: {
-    label: "SQLi",
-    color: "hsl(var(--chart-1))",
-  },
-  xss: {
-    label: "XSS",
-    color: "hsl(var(--chart-2))",
-  },
-  bruteforce: {
-    label: "Brute-force",
-    color: "hsl(var(--chart-3))",
-  },
-} satisfies ChartConfig
-
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 export default function AdminDashboard() {
-  const [trafficData, setTrafficData] = React.useState<TrafficData[]>([]);
   const [totalRequests, setTotalRequests] = React.useState(0);
   const [attackLogs, setAttackLogs] = React.useState<any[]>([]);
+  const [blockedIpCount, setBlockedIpCount] = React.useState(0);
 
-  // Use static statistics for charts (unless we migrate charts too, but focusing on Logs first)
-  const statistics = STATIC_STATISTICS;
-
-  React.useEffect(() => {
-    const data = generateTrafficData();
-    setTrafficData(data);
-    const total = data.reduce((acc, curr) => acc + curr.requests, 0)
-    setTotalRequests(total)
-
-    // Fetch real attack logs
-    async function fetchLogs() {
-      try {
-        const res = await fetch('/api/ids/alerts');
-        if (res.ok) {
-          const data = await res.json();
-          setAttackLogs(data);
-        }
-      } catch (e) {
-        console.error(e);
+  const fetchData = React.useCallback(async () => {
+    // 1. Fetch Traffic for Total Requests
+    try {
+      const res = await fetch("/api/admin/traffic", { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        // Sum up requests from the traffic data points
+        const total = data.reduce((acc: number, curr: any) => acc + (curr.requests || 0), 0);
+        setTotalRequests(total);
       }
+    } catch (err) {
+      console.error("Failed to fetch traffic data", err);
     }
-    fetchLogs();
+
+    // 2. Fetch Attack Logs
+    try {
+      const res = await fetch('/api/ids/alerts', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        setAttackLogs(data);
+      }
+    } catch (e) {
+      console.error("Failed to fetch alerts", e);
+    }
+
+    // 3. Fetch Blocked IPs
+    try {
+      const res = await fetch('/api/admin/ip-management', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        // Count only currently BLOCKED ips
+        const count = data.filter((ip: any) => ip.status === 'BLOCKED').length;
+        setBlockedIpCount(count);
+      }
+    } catch (e) {
+      console.error("Failed to fetch blocked IPs", e);
+    }
   }, []);
 
+  React.useEffect(() => {
+    fetchData();
+    // Optional: Set up an interval to refresh data (e.g., every 30s) to match the chart
+    const interval = setInterval(fetchData, 30000);
+    return () => clearInterval(interval);
+  }, [fetchData]);
+
   const recentDetections = attackLogs.slice(0, 10);
-
-  const chartData = [
-    { type: "SQLi", sql: statistics.byType.sqlInjection },
-    { type: "XSS", xss: statistics.byType.xss },
-    { type: "Brute-force", bruteforce: statistics.byType.bruteforce },
-  ];
-
-  const totalBlocked = statistics.blocked; // This could also be dynamic if we check ip management API
 
   return (
     <div className="grid gap-6">
@@ -102,40 +85,40 @@ export default function AdminDashboard() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Total Requests (30min)
+              Total Requests
             </CardTitle>
             <Activity className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalRequests > 0 ? totalRequests.toLocaleString() : '...'}</div>
+            <div className="text-2xl font-bold">{totalRequests.toLocaleString()}</div>
             <p className="text-xs text-muted-foreground">
-              in the last 30 minutes
+              Real-time server requests
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Attacks Detected (24h)
+              Total Attacks Detected
             </CardTitle>
             <ShieldAlert className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{attackLogs.length}</div>
             <p className="text-xs text-muted-foreground">
-              +{statistics.critical} critical in the last hour
+              All time detections
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Threats Blocked</CardTitle>
+            <CardTitle className="text-sm font-medium">IPs Blocked</CardTitle>
             <ShieldCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalBlocked}</div>
+            <div className="text-2xl font-bold">{blockedIpCount}</div>
             <p className="text-xs text-muted-foreground">
-              Total IPs blocked
+              Currently blocked IPs
             </p>
           </CardContent>
         </Card>
@@ -202,38 +185,6 @@ export default function AdminDashboard() {
       </Card>
 
       <TrafficChart />
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Attack Types</CardTitle>
-            <CardDescription>Breakdown of detected attack vectors.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
-              <ResponsiveContainer width="100%" height={260}>
-                <BarChart accessibilityLayer data={chartData} margin={{ top: 20 }}>
-                  <CartesianGrid vertical={false} />
-                  <XAxis
-                    dataKey="type"
-                    tickLine={false}
-                    tickMargin={10}
-                    axisLine={false}
-                  />
-                  <ChartTooltip
-                    cursor={false}
-                    content={<ChartTooltipContent hideLabel />}
-                  />
-                  <Bar dataKey="sql" fill="var(--color-sql)" radius={8} />
-                  <Bar dataKey="xss" fill="var(--color-xss)" radius={8} />
-                  <Bar dataKey="bruteforce" fill="var(--color-bruteforce)" radius={8} />
-                </BarChart>
-              </ResponsiveContainer>
-            </ChartContainer>
-          </CardContent>
-        </Card>
-        <SystemHealth />
-      </div>
     </div>
   )
 }

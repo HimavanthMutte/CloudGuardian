@@ -1,123 +1,90 @@
-"use client";
+"use client"
 
+import * as React from "react"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "@/components/ui/card"
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-  ChartLegend,
-  ChartLegendContent,
-} from "@/components/ui/chart";
-import { trafficAnalysisData } from "@/lib/data";
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import type { ChartConfig } from "@/components/ui/chart";
-import React from "react";
-import { TrafficAnalysisData } from "@/lib/types";
-import { STATIC_HOURLY_TRAFFIC_DATA } from "@/lib/static-data";
+  ChartConfig,
+} from "@/components/ui/chart"
+import type { TrafficData } from "@/lib/types"
+import { LineChart, Line, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from "recharts"
 
+// Use the same config as the module
 const chartConfig = {
-  normal: {
-    label: "Normal",
-    color: "hsl(var(--chart-1))",
+  requests: {
+    label: "Requests",
+    color: "hsl(var(--primary))",
   },
-  suspicious: {
-    label: "Suspicious",
-    color: "hsl(var(--chart-2))",
-  },
-} satisfies ChartConfig;
+} satisfies ChartConfig
 
 export default function TrafficChart() {
-  // Use static hourly traffic data
-  const chartData = STATIC_HOURLY_TRAFFIC_DATA;
+  const [trafficData, setTrafficData] = React.useState<TrafficData[]>([]);
+
+  const fetchTraffic = async () => {
+    try {
+      const res = await fetch("/api/admin/traffic", { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        setTrafficData(data);
+      }
+    } catch (err) {
+      console.error("Failed to fetch traffic data", err);
+    }
+  };
+
+  React.useEffect(() => {
+    fetchTraffic();
+    // Refresh every 30 seconds
+    const interval = setInterval(fetchTraffic, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <Card className="shadow-sm">
       <CardHeader>
-        <CardTitle>Traffic Analysis</CardTitle>
+        <CardTitle>Live Traffic Monitoring</CardTitle>
         <CardDescription>
-          Normal vs. Suspicious traffic over the last 24 hours
+          Real-time visualization of requests to the web server instance over the last 30 minutes.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig} className="h-[300px] w-full">
-          <AreaChart
-            accessibilityLayer
-            data={chartData}
-            margin={{
-              left: 12,
-              right: 12,
-              top: 10,
-            }}
-          >
-            <CartesianGrid vertical={false} />
-            <XAxis
-              dataKey="time"
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              tickFormatter={(value) => value}
-            />
-            <YAxis
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-            />
-            <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent indicator="dot" />}
-            />
-            <ChartLegend content={<ChartLegendContent />} />
-            <defs>
-              <linearGradient id="fillNormal" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="5%"
-                  stopColor="var(--color-normal)"
-                  stopOpacity={0.8}
-                />
-                <stop
-                  offset="95%"
-                  stopColor="var(--color-normal)"
-                  stopOpacity={0.1}
-                />
-              </linearGradient>
-              <linearGradient id="fillSuspicious" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="5%"
-                  stopColor="var(--color-suspicious)"
-                  stopOpacity={0.8}
-                />
-                <stop
-                  offset="95%"
-                  stopColor="var(--color-suspicious)"
-                  stopOpacity={0.1}
-                />
-              </linearGradient>
-            </defs>
-            <Area
-              dataKey="suspicious"
-              type="natural"
-              fill="url(#fillSuspicious)"
-              fillOpacity={0.4}
-              stroke="var(--color-suspicious)"
-              stackId="a"
-            />
-            <Area
-              dataKey="normal"
-              type="natural"
-              fill="url(#fillNormal)"
-              fillOpacity={0.4}
-              stroke="var(--color-normal)"
-              stackId="a"
-            />
-          </AreaChart>
+        <ChartContainer config={chartConfig} className="h-[400px] w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart
+              data={trafficData}
+              margin={{
+                top: 5,
+                right: 10,
+                left: 10,
+                bottom: 5,
+              }}
+            >
+              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="time" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
+              <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
+              <ChartTooltip
+                cursor={false}
+                content={<ChartTooltipContent indicator="line" />}
+              />
+              <Line
+                type="monotone"
+                dataKey="requests"
+                stroke="hsl(var(--primary))"
+                strokeWidth={2}
+                dot={false}
+              />
+            </LineChart>
+          </ResponsiveContainer>
         </ChartContainer>
       </CardContent>
     </Card>
-  );
+  )
 }
